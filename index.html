@@ -215,7 +215,7 @@ caja(MA,CU-2*MA,3,PD-MA/2,yc,PZ,mat.marco,'puerta',bis);
 const vid=caja(PU-2*MA,CU-2*MA,0.6,(PD-T)/2,yc,PZ,mat.vidrio,'vidrio',bis); vid.castShadow=false;
 caja(4,11,1.2,PD-3,Y0+84,PZ+2,mat.metal,'cerradura',bis);
 // ---------- interior: filas push, espirales y bandeja ----------
-const IX0=X0+T+2, IW=100, ZS=ZF-20, SD=55;          // estantes: 100 de ancho, 55 de fondo
+const IW=100, IX0=X0+PU/2-IW/2, ZS=ZF-20, SD=55;          // estantes: 100 de ancho, 55 de fondo
 const mInt={est:M(0x2a2c33,{roughness:0.5,metalness:0.4}),sep:M(0x3a3d46,{roughness:0.5,metalness:0.3}),
   esp:M(0xc9ced6,{roughness:0.3,metalness:0.8}),emp:M(0x8a8f99,{metalness:0.5,roughness:0.4}),
   led:new THREE.MeshBasicMaterial({color:0x5b7cff,toneMapped:false}),
@@ -250,7 +250,7 @@ FILAS_PUSH.forEach((y,f)=>{
   for(let i=0;i<6;i++) caja(paso-3,12,1,IX0+paso*(i+0.5),y+6,ZS-SD+6,mInt.emp,'push',intG);
 });
 // riel del elevador a la derecha de los estantes
-for(const z of [ZS-3,ZS-SD+3]) caja(3,CU-12,3,IX0+IW+8,yc,z,mInt.rej,'bandeja',intG);
+for(const x of [IX0-4,IX0+IW+4]) for(const z of [ZS-3,ZS-SD+3]) caja(3,CU-12,3,x,yc,z,mInt.rej,'bandeja',intG);
 // bandeja elevadora: frente 108 × 16,5, base a 10 del borde de abajo de la puerta
 const BAN_Y0=Y0+10;
 const banG=new THREE.Group(); intG.add(banG);
