@@ -133,7 +133,7 @@ else{
 document.getElementById('carga').remove();
 const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const scene=new THREE.Scene();
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+let renderer; try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){throw new Error('WebGL: '+e.message);}
 renderer.setClearColor(0x000000,0);
 
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -349,7 +349,7 @@ function loop(now){
   est.mod+=(obj.mod-est.mod)*v; est.pue+=(obj.pue-est.pue)*v;
   modG.position.y=TOP+est.mod*45;
   bis.rotation.y=-est.pue*Math.PI*0.5;
-  controls.update(); renderer.render(scene,camera);
+  controls.update(); try{renderer.render(scene,camera);}catch(e){throw new Error('render: '+e.message);}
 }
 requestAnimationFrame(loop);
 }
