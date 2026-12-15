@@ -154,7 +154,7 @@ renderer.shadowMap.enabled=true;
 view.prepend(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(32,1,10,4000);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true; controls.minDistance=80; controls.maxDistance=1400; controls.maxPolarAngle=Math.PI*0.495;
+controls.enableDamping=true; controls.minDistance=80; controls.maxDistance=2200; controls.maxPolarAngle=Math.PI*0.495;
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x9aa0a8,0.95));
 const sol=new THREE.DirectionalLight(0xffffff,0.9);
@@ -292,7 +292,7 @@ const VISTAS={'3d':[[255,175,330],[0,100,0]],fr:[[0,108,560],[0,108,0]],la:[[560
 let anim=null; const quieto=matchMedia('(prefers-reduced-motion: reduce)');
 function ir(v,ya){
   const [p,t]=VISTAS[v]; const Tg=new THREE.Vector3(...t);
-  const k=Math.max(1,1.05/camera.aspect); const P=new THREE.Vector3(...p).sub(Tg).multiplyScalar(k).add(Tg);
+  const k=1.3*Math.max(1,1.05/camera.aspect); const P=new THREE.Vector3(...p).sub(Tg).multiplyScalar(k).add(Tg);
   if(ya||quieto.matches){camera.position.copy(P); controls.target.copy(Tg); return;}
   anim={p0:camera.position.clone(),t0:controls.target.clone(),P,Tg,s:performance.now()};
 }
