@@ -292,6 +292,14 @@ pleno(PU,MA,PU/2-T,Y0+MA/2,0.12,'puerta',bis);
 pleno(MA,CU-2*MA,MA/2-T,yc,0.12,'puerta',bis);
 pleno(MA,CU-2*MA,PD-MA/2,yc,0.12,'puerta',bis);
 vinilo('texturas/modulo.jpg',W,MH,0,MH/2+0.3,D/2+0.4,'modulo',modG);
+// laterales (piezas 9 a 12): paño de 90 + canto frontal de 5
+const LZ=ZF-5-45;
+vinilo('texturas/lateral_izq.jpg',90,CU,X0-0.08,yc,LZ,'lateral',maq).rotation.y=-Math.PI/2;
+vinilo('texturas/lateral_der.jpg',90,CU,W/2+0.08,yc,LZ,'lateral',maq).rotation.y=Math.PI/2;
+pleno(5,CU,X0-0.08,yc,ZF-2.5,'lateral',maq).rotation.y=-Math.PI/2;
+pleno(5,CU,W/2+0.08,yc,ZF-2.5,'lateral',maq).rotation.y=Math.PI/2;
+vinilo('texturas/modulo_lat.jpg',D,MH,-W/2-0.4,MH/2+0.3,0,'modulo',modG).rotation.y=-Math.PI/2;
+vinilo('texturas/modulo_lat.jpg',D,MH,W/2+0.4,MH/2+0.3,0,'modulo',modG).rotation.y=Math.PI/2;
 mat.modPlo=M(0x0c0b12,{roughness:0.7}); mb.material=mat.modPlo; mb.castShadow=true;
 // persona
 const per=new THREE.Group(); per.position.set(X0-45,0,ZF+25); per.visible=false; scene.add(per);
