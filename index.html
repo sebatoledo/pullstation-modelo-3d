@@ -69,7 +69,8 @@ li b{font-weight:600}
       <button id="var" data-v="ar" aria-pressed="false">Arriba</button>
     </div>
     <div class="chips">
-      <button id="tcot" aria-pressed="true">Cotas</button>
+      <button id="tplo" aria-pressed="true">Ploteo</button>
+      <button id="tcot" aria-pressed="false">Cotas</button>
       <button id="tmod" aria-pressed="false">Separar módulo</button>
       <button id="tpue" aria-pressed="false">Abrir puerta</button>
       <button id="tper" aria-pressed="false">Persona 1,75 m</button>
@@ -192,7 +193,7 @@ caja(PU-T,T,D-T-6,X0+T+(PU-T)/2,Y0+T/2,-3+T/2,mat.cuerpo,'cuerpo',maq);
 caja(PU-6,CU-6,1,X0+T+(PU-T)/2,yc,-D/2+T+1,mat.interior,'cuerpo',maq);
 // columna (bloque macizo)
 caja(CO-T,CU,D-T,XC+(CO-T)/2,yc,T/2,mat.col,'columna',maq);
-const ZC=ZF+0.05;
+const ZC=ZF+0.2;
 const pan=caja(31.5,52.5,0.6,XC+4+15.75,TOP-22-26.25,ZF+0.5,mat.pant,'pantalla',maq);
 caja(33.5,54.5,0.3,XC+4+15.75,TOP-22-26.25,ZF+0.15,mat.marco,'pantalla',maq);
 caja(24.5,20,0.3,XC+7.5+12.25,Y0+68.5+10,ZC,mat.hueco,'boca',maq);
@@ -220,6 +221,20 @@ const modG=new THREE.Group(); modG.position.y=TOP; maq.add(modG);
 const mb=caja(W,MH,D,0,MH/2+0.3,0,mat.mod,'modulo',modG); mb.castShadow=false;
 const ed=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W,MH,D)),new THREE.LineDashedMaterial({color:0x7c3aed,dashSize:4,gapSize:3}));
 ed.computeLineDistances(); ed.position.y=MH/2+0.3; modG.add(ed);
+// ploteo del frente (diseño de Seba)
+const plo=[]; const tl=new THREE.TextureLoader();
+function vinilo(url,w,h,x,y,z,k,padre){
+  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.7,metalness:0,transparent:true,opacity:0});
+  const g=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m); g.position.set(x,y,z); g.receiveShadow=true;
+  g.userData.k=k; clic.push(g); padre.add(g); plo.push(g);
+  tl.load(url,t=>{t.anisotropy=renderer.capabilities.getMaxAnisotropy(); m.map=t; m.opacity=1; m.transparent=false; m.needsUpdate=true;});
+  return g;
+}
+vinilo('texturas/columna.jpg',CO,CU,XC+CO/2,yc,ZF+0.08,'columna',maq);
+vinilo('texturas/marco.jpg',PU,MA,PU/2-T,TOP-MA/2,0.12,'puerta',bis);
+vinilo('texturas/tapa.jpg',PU-2*MA,50,PD/2,Y0+MA+25,PZ+0.4,'vidrio',bis);
+vinilo('texturas/modulo.jpg',W,MH,0,MH/2+0.3,D/2+0.4,'modulo',modG);
+mat.modPlo=M(0x0c0b12,{roughness:0.7}); mb.material=mat.modPlo; mb.castShadow=true;
 // persona
 const per=new THREE.Group(); per.position.set(X0-45,0,ZF+25); per.visible=false; scene.add(per);
 {const cu=new THREE.Mesh(new THREE.CylinderGeometry(15,12,135,20),mat.per); cu.position.y=67.5+12; per.add(cu);
@@ -291,6 +306,8 @@ for(const b of document.querySelectorAll('#vistas button')) b.addEventListener('
 const est={mod:0,pue:0}, obj={mod:0,pue:0};
 function tog(id,fn){const b=document.getElementById(id); b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',on); fn(on);});}
 tog('tcot',on=>{cotas.visible=on; cotasMod.visible=on;});
+cotas.visible=false; cotasMod.visible=false;
+tog('tplo',on=>{for(const g of plo) g.visible=on; mb.material=on?mat.modPlo:mat.mod; mb.castShadow=on;});
 tog('tmod',on=>{obj.mod=on?1:0; if(on) mostrar('modulo');});
 tog('tpue',on=>{obj.pue=on?1:0; if(on) mostrar('puerta');});
 tog('tper',on=>{per.visible=on; if(on) mostrar('persona');});
