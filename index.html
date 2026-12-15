@@ -73,6 +73,7 @@ li b{font-weight:600}
       <button id="tcot" aria-pressed="false">Cotas</button>
       <button id="tmod" aria-pressed="false">Separar módulo</button>
       <button id="tpue" aria-pressed="false">Abrir puerta</button>
+      <button id="tban" aria-pressed="false">Subir bandeja</button>
       <button id="tper" aria-pressed="false">Persona 1,75 m</button>
     </div>
   </header>
@@ -97,7 +98,9 @@ const PIEZAS={
   modulo:['Módulo superior','≈163 × 95 × 20','mod','Va aparte y se coloca después. Ancho y fondo asumidos iguales al cuerpo.'],
   puerta:['Puerta','123,5 × 181','est','Calculado: 163 − 39,5 de la columna. Marco de 6 en los cuatro lados.'],
   vidrio:['Vidrio','≈111,5 × 169','est','Calculado: la puerta menos dos marcos de 6.'],
-  franja:['Franja blanca','108 × 16,5','med','Detrás del vidrio. Su base, a ≈10 del borde de abajo de la puerta.'],
+  bandeja:['Bandeja elevadora','frente 108 × 16,5','med','Sube a la fila del producto, lo recibe y baja hasta la entrega. Su frente es la franja que se ve detrás del vidrio, a ≈10 del borde de abajo de la puerta.'],
+  espirales:['Filas de espirales','4 filas × 12 = 48 (del 13 al 60)','est','Alturas y paso estimados de la foto.'],
+  push:['Filas push','2 filas × 6 = 12 (del 1 al 12)','est','Con separadores y empujador. Alturas estimadas de la foto.'],
   columna:['Columna','39,5 × 181','med','Fija, a la derecha de la puerta.'],
   pantalla:['Pantalla','31,5 × 52,5','med','Centrada, 4 de margen a cada lado. Su borde de arriba, a ≈22 del de la columna.'],
   boca:['Boca de retiro','24,5 × 20','med','Centrada, 7,5 a cada lado. Su base, a ≈68,5 del borde de abajo de la columna.'],
@@ -210,8 +213,54 @@ caja(PD+T,MA,3,(PD-T)/2,Y0+MA/2,PZ,mat.marco,'puerta',bis);
 caja(MA,CU-2*MA,3,MA/2-T,yc,PZ,mat.marco,'puerta',bis);
 caja(MA,CU-2*MA,3,PD-MA/2,yc,PZ,mat.marco,'puerta',bis);
 const vid=caja(PU-2*MA,CU-2*MA,0.6,(PD-T)/2,yc,PZ,mat.vidrio,'vidrio',bis); vid.castShadow=false;
-caja(108,16.5,0.5,(PD-T)/2,Y0+10+8.25,PZ-1.6,mat.blanco,'franja',bis);
 caja(4,11,1.2,PD-3,Y0+84,PZ+2,mat.metal,'cerradura',bis);
+// ---------- interior: filas push, espirales y bandeja ----------
+const IX0=X0+T+2, IW=100, ZS=ZF-20, SD=55;          // estantes: 100 de ancho, 55 de fondo
+const mInt={est:M(0x2a2c33,{roughness:0.5,metalness:0.4}),sep:M(0x3a3d46,{roughness:0.5,metalness:0.3}),
+  esp:M(0xc9ced6,{roughness:0.3,metalness:0.8}),emp:M(0x8a8f99,{metalness:0.5,roughness:0.4}),
+  led:new THREE.MeshBasicMaterial({color:0x5b7cff,toneMapped:false}),
+  ban:M(0xdfe7f3,{emissive:0x9fb6ff,emissiveIntensity:0.35,roughness:0.6}),rej:M(0x30333a,{roughness:0.6,metalness:0.5})};
+const intG=new THREE.Group(); maq.add(intG);
+function rotulo(nums,w){const cv=document.createElement('canvas'); cv.width=1024; cv.height=32; const cx=cv.getContext('2d');
+  cx.fillStyle='#1c1e24'; cx.fillRect(0,0,1024,32); cx.fillStyle='#e8ecf2'; cx.font='600 20px system-ui, sans-serif'; cx.textBaseline='middle'; cx.textAlign='center';
+  nums.forEach((n,i)=>cx.fillText(String(n),(i+0.5)*1024/nums.length,17)); const t=new THREE.CanvasTexture(cv); t.anisotropy=4;
+  return new THREE.MeshBasicMaterial({map:t,toneMapped:false});}
+function estante(y,n,primero,k){
+  caja(IW,1,SD,IX0+IW/2,y-0.5,ZS-SD/2,mInt.est,k,intG);
+  const fr=new THREE.Mesh(new THREE.PlaneGeometry(IW,2.2),rotulo(Array.from({length:n},(_,i)=>primero+i),IW));
+  fr.position.set(IX0+IW/2,y-1.1,ZS+0.05); fr.userData.k=k; clic.push(fr); intG.add(fr);
+}
+// hélice compartida por todos los espirales (ø6,5, paso 5, largo 50)
+const helice=(()=>{class H extends THREE.Curve{getPoint(t){const a=t*Math.PI*2*10;return new THREE.Vector3(3.1*Math.cos(a),3.1*Math.sin(a),-t*50);}}
+  return new THREE.TubeGeometry(new H(),400,0.22,5,false);})();
+const FILAS_ESP=[Y0+107,Y0+89,Y0+71,Y0+51];   // filas 13-24, 25-36, 37-48, 49-60
+FILAS_ESP.forEach((y,f)=>{
+  estante(y,12,13+f*12,'espirales');
+  const paso=IW/12;
+  for(let i=0;i<12;i++){
+    const e=new THREE.Mesh(helice,mInt.esp); e.position.set(IX0+paso*(i+0.5),y+3.4,ZS-2); e.userData.k='espirales'; clic.push(e); intG.add(e);
+  }
+  for(let i=0;i<=12;i++) caja(0.4,7,SD-4,IX0+paso*i,y+3.5,ZS-SD/2-2,mInt.sep,'espirales',intG);
+});
+const FILAS_PUSH=[Y0+145,Y0+125];             // filas 1-6 y 7-12
+FILAS_PUSH.forEach((y,f)=>{
+  estante(y,6,1+f*6,'push');
+  const paso=IW/6;
+  for(let i=0;i<=6;i++) caja(0.5,14,SD-6,IX0+paso*i,y+7,ZS-SD/2-3,mInt.sep,'push',intG);
+  for(let i=0;i<6;i++) caja(paso-3,12,1,IX0+paso*(i+0.5),y+6,ZS-SD+6,mInt.emp,'push',intG);
+});
+// riel del elevador a la derecha de los estantes
+for(const z of [ZS-3,ZS-SD+3]) caja(3,CU-12,3,IX0+IW+8,yc,z,mInt.rej,'bandeja',intG);
+// bandeja elevadora: frente 108 × 16,5, base a 10 del borde de abajo de la puerta
+const BAN_Y0=Y0+10;
+const banG=new THREE.Group(); intG.add(banG);
+const banX=X0+PU/2;
+caja(108,16.5,1,banX,BAN_Y0+8.25,ZF-6,mInt.ban,'bandeja',banG);
+caja(108,1,13,banX,BAN_Y0+0.5,ZF-13,mInt.rej,'bandeja',banG);
+caja(108,6,1,banX,BAN_Y0+3,ZF-19.5,mInt.rej,'bandeja',banG);
+// luces LED azules del interior, como en la foto
+caja(PU-2*MA-4,0.6,0.6,X0+PU/2,TOP-MA-1,ZF-4,mInt.led,null,intG);
+caja(0.6,CU-2*MA-4,0.6,X0+PU-MA-2,yc,ZF-4,mInt.led,null,intG);
 // contorno del cuerpo y la base
 {const lm=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.5});
  const e1=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W+0.3,CU+0.3,D+0.3)),lm); e1.position.set(0,yc,0); maq.add(e1);
@@ -311,13 +360,14 @@ for(const b of document.querySelectorAll('#vistas button')) b.addEventListener('
   ir(b.dataset.v);
 });
 // toggles
-const est={mod:0,pue:0}, obj={mod:0,pue:0};
+const est={mod:0,pue:0,ban:0}, obj={mod:0,pue:0,ban:0};
 function tog(id,fn){const b=document.getElementById(id); b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',on); fn(on);});}
 tog('tcot',on=>{cotas.visible=on; cotasMod.visible=on;});
 cotas.visible=false; cotasMod.visible=false;
 tog('tplo',on=>{for(const g of plo) g.visible=on; mb.material=on?mat.modPlo:mat.mod; mb.castShadow=on;});
 tog('tmod',on=>{obj.mod=on?1:0; if(on) mostrar('modulo');});
 tog('tpue',on=>{obj.pue=on?1:0; if(on) mostrar('puerta');});
+tog('tban',on=>{obj.ban=on?1:0; if(on) mostrar('bandeja');});
 tog('tper',on=>{per.visible=on; if(on) mostrar('persona');});
 
 // selección
@@ -354,7 +404,8 @@ function loop(now){
   if(anim){const k=Math.min(1,(now-anim.s)/700), e=1-(1-k)**3;
     camera.position.lerpVectors(anim.p0,anim.P,e); controls.target.lerpVectors(anim.t0,anim.Tg,e); if(k>=1) anim=null;}
   const v=quieto.matches?1:0.12;
-  est.mod+=(obj.mod-est.mod)*v; est.pue+=(obj.pue-est.pue)*v;
+  est.mod+=(obj.mod-est.mod)*v; est.pue+=(obj.pue-est.pue)*v; est.ban+=(obj.ban-est.ban)*v*0.5;
+  banG.position.y=est.ban*(FILAS_ESP[1]-BAN_Y0-14);
   modG.position.y=TOP+est.mod*45;
   bis.rotation.y=-est.pue*Math.PI*0.5;
   controls.update(); try{renderer.render(scene,camera);}catch(e){throw new Error('render: '+e.message);}
