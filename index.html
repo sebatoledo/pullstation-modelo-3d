@@ -185,7 +185,7 @@ for(const [sx,sz] of [[1,1],[-1,1],[1,-1],[-1,-1]]){
 caja(W,BA,D,0,RU+BA/2,0,mat.base,'base',maq);
 // cuerpo: laterales, trasera, techo, piso interior
 const T=2, yc=Y0+CU/2;
-caja(T,CU,D,X0+T/2,yc,0,mat.lat,'lateral',maq);
+caja(T,CU,D-3,X0+T/2,yc,-1.5,mat.lat,'lateral',maq);
 caja(T,CU,D,W/2-T/2,yc,0,mat.lat,'lateral',maq);
 caja(W-2*T,CU,T,0,yc,-D/2+T/2,mat.cuerpo,'trasera',maq);
 caja(PU-T,T,D-T-3.2,X0+T+(PU-T)/2,TOP-T/2,-D/2+T+(D-T-3.2)/2,mat.techo,'cuerpo',maq);
@@ -205,12 +205,12 @@ for(const x of [XC+7.5,XC+32]){
 const bis=new THREE.Group(); bis.position.set(X0+T,0,ZF); maq.add(bis);
 const PD=PU-T;
 const PZ=-1.5;
-caja(PD,MA,3,PD/2,TOP-MA/2,PZ,mat.marco,'puerta',bis);
-caja(PD,MA,3,PD/2,Y0+MA/2,PZ,mat.marco,'puerta',bis);
-caja(MA,CU-2*MA,3,MA/2,yc,PZ,mat.marco,'puerta',bis);
+caja(PD+T,MA,3,(PD-T)/2,TOP-MA/2,PZ,mat.marco,'puerta',bis);
+caja(PD+T,MA,3,(PD-T)/2,Y0+MA/2,PZ,mat.marco,'puerta',bis);
+caja(MA,CU-2*MA,3,MA/2-T,yc,PZ,mat.marco,'puerta',bis);
 caja(MA,CU-2*MA,3,PD-MA/2,yc,PZ,mat.marco,'puerta',bis);
-const vid=caja(PD-2*MA,CU-2*MA,0.6,PD/2,yc,PZ,mat.vidrio,'vidrio',bis); vid.castShadow=false;
-caja(108,16.5,0.5,PD/2,Y0+10+8.25,PZ-1.6,mat.blanco,'franja',bis);
+const vid=caja(PU-2*MA,CU-2*MA,0.6,(PD-T)/2,yc,PZ,mat.vidrio,'vidrio',bis); vid.castShadow=false;
+caja(108,16.5,0.5,(PD-T)/2,Y0+10+8.25,PZ-1.6,mat.blanco,'franja',bis);
 caja(4,11,1.2,PD-3,Y0+84,PZ+2,mat.metal,'cerradura',bis);
 // contorno del cuerpo y la base
 {const lm=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.5});
@@ -232,14 +232,14 @@ function vinilo(url,w,h,x,y,z,k,padre){
 }
 vinilo('texturas/columna.jpg',CO,CU,XC+CO/2,yc,ZF+0.08,'columna',maq);
 vinilo('texturas/marco.jpg',PU,MA,PU/2-T,TOP-MA/2,0.12,'puerta',bis);
-vinilo('texturas/tapa.jpg',PU-2*MA,50,PD/2,Y0+MA+25,PZ+0.4,'vidrio',bis);
+vinilo('texturas/tapa.jpg',PU-2*MA,50,(PD-T)/2,Y0+MA+25,PZ+0.4,'vidrio',bis);
 // marco de la puerta en negro pleno (piezas 5, 6 y 7)
 function pleno(w,h,x,y,z,k,padre){
   const g=new THREE.Mesh(new THREE.PlaneGeometry(w,h),M(0x08070d,{roughness:0.75,metalness:0}));
   g.position.set(x,y,z); g.receiveShadow=true; g.userData.k=k; clic.push(g); padre.add(g); plo.push(g); return g;
 }
 pleno(PU,MA,PU/2-T,Y0+MA/2,0.12,'puerta',bis);
-pleno(MA+T,CU-2*MA,(MA-T)/2,yc,0.12,'puerta',bis);
+pleno(MA,CU-2*MA,MA/2-T,yc,0.12,'puerta',bis);
 pleno(MA,CU-2*MA,PD-MA/2,yc,0.12,'puerta',bis);
 vinilo('texturas/modulo.jpg',W,MH,0,MH/2+0.3,D/2+0.4,'modulo',modG);
 mat.modPlo=M(0x0c0b12,{roughness:0.7}); mb.material=mat.modPlo; mb.castShadow=true;
