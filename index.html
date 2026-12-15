@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Máquina Pull Station 3D</title>
-<meta name="claude:search" content="Modelo 3D interactivo de una máquina expendedora, con sus medidas en centímetros. Se gira, se acerca y se toca cada pieza para ver su medida y si fue medida o estimada. Tiene vistas de frente, lateral y arriba, cotas, puerta que se abre, módulo superior separable y una persona de referencia. Abajo, la tabla de medidas y la lista de pendientes a revisar.">
+<meta name="claude:search" content="Modelo 3D interactivo de una máquina expendedora, con sus medidas en centímetros. Se gira, se acerca y se toca cada pieza para ver su medida y si fue medida o estimada. Tiene vistas de frente, lateral y arriba, cotas, puerta que se abre, módulo superior separable y una persona de referencia.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -13,7 +13,7 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#141517;--ink:#eceef0;--mute:#9aa0a8;--line:#2c2f34;--panel:#1c1e21;--med:#6f9bff;--est:#f5a524;--mod:#b08cff}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow:hidden;height:100dvh}
 .band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 h1{font-weight:600;font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 8px}
@@ -82,18 +82,6 @@ li b{font-weight:600}
   </div>
 </section>
 
-<section class="band"><div class="wrap cols">
-  <div>
-    <h2>Medidas de cada pieza</h2>
-    <table class="stack"><thead><tr><th>Pieza</th><th>Medida (cm)</th><th>Origen</th><th>Nota</th></tr></thead><tbody id="tabla"></tbody></table>
-  </div>
-  <div class="box pend">
-    <h2>Pendientes a revisar</h2>
-    <ul id="pend"></ul>
-    <p class="foot">Cuando tengas estas medidas, las cambio en los planos y en este modelo.</p>
-  </div>
-</div></section>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -130,8 +118,6 @@ const PEND=[
 ];
 const ORI={med:'medido',est:'estimado o calculado',mod:'a confirmar'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('tabla').innerHTML=Object.entries(PIEZAS).filter(([k])=>k!=='persona').map(([,p])=>`<tr><td><b>${esc(p[0])}</b></td><td>${esc(p[1])}</td><td class="o ${p[2]}">${ORI[p[2]]}</td><td>${esc(p[3])}</td></tr>`).join('');
-document.getElementById('pend').innerHTML=PEND.map(([t,x])=>`<li><b class="${t==='Medir'?'est':'mod'}">${t}</b> ${esc(x)}</li>`).join('');
 
 const info=document.getElementById('info');
 function mostrar(k){
