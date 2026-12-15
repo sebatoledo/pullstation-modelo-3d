@@ -233,6 +233,14 @@ function vinilo(url,w,h,x,y,z,k,padre){
 vinilo('texturas/columna.jpg',CO,CU,XC+CO/2,yc,ZF+0.08,'columna',maq);
 vinilo('texturas/marco.jpg',PU,MA,PU/2-T,TOP-MA/2,0.12,'puerta',bis);
 vinilo('texturas/tapa.jpg',PU-2*MA,50,PD/2,Y0+MA+25,PZ+0.4,'vidrio',bis);
+// marco de la puerta en negro pleno (piezas 5, 6 y 7)
+function pleno(w,h,x,y,z,k,padre){
+  const g=new THREE.Mesh(new THREE.PlaneGeometry(w,h),M(0x08070d,{roughness:0.75,metalness:0}));
+  g.position.set(x,y,z); g.receiveShadow=true; g.userData.k=k; clic.push(g); padre.add(g); plo.push(g); return g;
+}
+pleno(PU,MA,PU/2-T,Y0+MA/2,0.12,'puerta',bis);
+pleno(MA+T,CU-2*MA,(MA-T)/2,yc,0.12,'puerta',bis);
+pleno(MA,CU-2*MA,PD-MA/2,yc,0.12,'puerta',bis);
 vinilo('texturas/modulo.jpg',W,MH,0,MH/2+0.3,D/2+0.4,'modulo',modG);
 mat.modPlo=M(0x0c0b12,{roughness:0.7}); mb.material=mat.modPlo; mb.castShadow=true;
 // persona
