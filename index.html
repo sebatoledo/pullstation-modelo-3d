@@ -107,7 +107,7 @@ const PIEZAS={
   parlantes:['Parlantes','≈ø5','est','A ≈13 del borde de arriba de la columna. Posición estimada de la foto.'],
   cerradura:['Cerradura','≈4 × 11','est','Eje a ≈84 del borde de abajo de la puerta, en el marco del lado de la columna.'],
   lateral:['Lateral','95 × 181','med','Panel de 90 más canto frontal de 5.'],
-  trasera:['Trasera','≈163 × 181','est','Asumida, no se midió.'],
+  trasera:['Trasera','≈163 × 181','est','Asumida, no se midió. Va en negro pleno #08070D, como el marco de la puerta.'],
   persona:['Persona de referencia','175 de alto','est','Solo para comparar la escala.']
 };
 const PEND=[
@@ -300,6 +300,9 @@ pleno(5,CU,X0-0.08,yc,ZF-2.5,'lateral',maq).rotation.y=-Math.PI/2;
 pleno(5,CU,W/2+0.08,yc,ZF-2.5,'lateral',maq).rotation.y=Math.PI/2;
 vinilo('texturas/modulo_lat.jpg',D,MH,-W/2-0.4,MH/2+0.3,0,'modulo',modG).rotation.y=-Math.PI/2;
 vinilo('texturas/modulo_lat.jpg',D,MH,W/2+0.4,MH/2+0.3,0,'modulo',modG).rotation.y=Math.PI/2;
+// trasera en negro pleno, el tono más oscuro del ploteo (#08070D)
+pleno(W,CU,0,yc,-D/2-0.08,'trasera',maq).rotation.y=Math.PI;
+pleno(W,MH,0,MH/2+0.3,-D/2-0.4,'modulo',modG).rotation.y=Math.PI;
 mat.modPlo=M(0x0c0b12,{roughness:0.7}); mb.material=mat.modPlo; mb.castShadow=true;
 // persona
 const per=new THREE.Group(); per.position.set(X0-45,0,ZF+25); per.visible=false; scene.add(per);
