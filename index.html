@@ -198,6 +198,19 @@ caja(PU-6,CU-6,1,X0+T+(PU-T)/2,yc,-D/2+T+1,mat.interior,'cuerpo',maq);
 caja(CO-T,CU,D-T,XC+(CO-T)/2,yc,T/2,mat.col,'columna',maq);
 const ZC=ZF+0.2;
 const pan=caja(31.5,52.5,0.6,XC+4+15.75,TOP-22-26.25,ZF+0.5,mat.pant,'pantalla',maq);
+// video de la pantalla, en loop y sin sonido
+{const VSRC='video/pantalla.mp4';
+ const v=document.createElement('video'); v.muted=true; v.loop=true; v.playsInline=true; v.autoplay=true;
+ v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); v.preload='auto';
+ const vt=new THREE.VideoTexture(v); vt.minFilter=THREE.LinearFilter; vt.magFilter=THREE.LinearFilter;
+ const pv=new THREE.Mesh(new THREE.PlaneGeometry(31.5,52.5),new THREE.MeshBasicMaterial({map:vt,toneMapped:false}));
+ pv.position.set(XC+4+15.75,TOP-22-26.25,ZF+0.82); pv.visible=false; pv.userData.k='pantalla'; clic.push(pv); maq.add(pv);
+ const jugar=()=>{const r=v.play(); if(r&&r.catch) r.catch(()=>{});};
+ v.addEventListener('playing',()=>{pv.visible=true;});
+ const cargar=src=>{v.src=src; v.load(); jugar();};
+ if(VSRC.startsWith('data:')) fetch(VSRC).then(r=>r.blob()).then(b=>cargar(URL.createObjectURL(b))).catch(()=>cargar(VSRC)); else cargar(VSRC);
+ window.addEventListener('pointerdown',()=>{if(v.paused) jugar();});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&v.paused) jugar();});}
 caja(33.5,54.5,0.3,XC+4+15.75,TOP-22-26.25,ZF+0.15,mat.marco,'pantalla',maq);
 caja(24.5,20,0.3,XC+7.5+12.25,Y0+68.5+10,ZC,mat.hueco,'boca',maq);
 caja(24.5,1.4,8,XC+7.5+12.25,Y0+68.5+0.7,ZF-3.9,mat.metal,'boca',maq);
