@@ -199,12 +199,14 @@ caja(CO-T,CU,D-T,XC+(CO-T)/2,yc,T/2,mat.col,'columna',maq);
 const ZC=ZF+0.2;
 const pan=caja(31.5,52.5,0.6,XC+4+15.75,TOP-22-26.25,ZF+0.5,mat.pant,'pantalla',maq);
 // video de la pantalla, en loop y sin sonido
+let vidPant=null;
 {const VSRC='video/pantalla.mp4';
  const v=document.createElement('video'); v.muted=true; v.loop=true; v.playsInline=true; v.autoplay=true;
  v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); v.preload='auto';
+ v.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;'; document.body.appendChild(v); vidPant=v;
  const vt=new THREE.VideoTexture(v); vt.minFilter=THREE.LinearFilter; vt.magFilter=THREE.LinearFilter;
  const pv=new THREE.Mesh(new THREE.PlaneGeometry(31.5,52.5),new THREE.MeshBasicMaterial({map:vt,toneMapped:false}));
- pv.position.set(XC+4+15.75,TOP-22-26.25,ZF+0.82); pv.visible=false; pv.userData.k='pantalla'; clic.push(pv); maq.add(pv);
+ pv.position.set(XC+4+15.75,TOP-22-26.25,ZF+0.82); pv.visible=false; pv.userData.k='pantalla'; pv.userData.video=true; clic.push(pv); maq.add(pv);
  const jugar=()=>{const r=v.play(); if(r&&r.catch) r.catch(()=>{});};
  v.addEventListener('playing',()=>{pv.visible=true;});
  const cargar=src=>{v.src=src; v.load(); jugar();};
@@ -407,7 +409,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
   if(sel){sel.material=sel.userData.m0; sel=null;}
   if(hit){
     const o=hit.object; mostrar(o.userData.k);
-    if(o.material!==mat.vidrio&&o.material!==mat.mod){o.userData.m0=o.material; o.material=o.material.clone(); o.material.emissive=new THREE.Color(0xff4f00); o.material.emissiveIntensity=0.15; sel=o;}
+    if(o.material!==mat.vidrio&&o.material!==mat.mod&&!o.userData.video){o.userData.m0=o.material; o.material=o.material.clone(); o.material.emissive=new THREE.Color(0xff4f00); o.material.emissiveIntensity=0.15; sel=o;}
   }
 });
 
@@ -433,6 +435,7 @@ function loop(now){
   banG.position.y=est.ban*(FILAS_ESP[1]-BAN_Y0-14);
   modG.position.y=TOP+est.mod*45;
   bis.rotation.y=-est.pue*Math.PI*0.5;
+  if(vidPant&&vidPant.paused&&vidPant.readyState>=2&&!document.hidden){const r=vidPant.play(); if(r&&r.catch) r.catch(()=>{});}
   controls.update(); try{renderer.render(scene,camera);}catch(e){throw new Error('render: '+e.message);}
 }
 requestAnimationFrame(loop);
